@@ -1,0 +1,24 @@
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { Hub } from './components/Hub'
+import { SettingsProvider } from './context/SettingsContext'
+import { EarSpa } from './games/ear-spa/EarSpa'
+import { HoofShoe } from './games/hoof-shoe/HoofShoe'
+import { MukbangFeed } from './games/mukbang/MukbangFeed'
+import { SquishLab } from './games/squish-lab/SquishLab'
+
+export default function App() {
+  return (
+    <SettingsProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/" element={<Hub />} />
+          <Route path="/mukbang" element={<MukbangFeed />} />
+          <Route path="/hoof-shoe" element={<HoofShoe />} />
+          <Route path="/squish-lab" element={<SquishLab />} />
+          <Route path="/ear-spa" element={<EarSpa />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </BrowserRouter>
+    </SettingsProvider>
+  )
+}
