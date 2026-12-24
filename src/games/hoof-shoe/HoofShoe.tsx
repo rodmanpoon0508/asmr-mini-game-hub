@@ -13,8 +13,10 @@ export function HoofShoe() {
   const { unlockAudio, haptic } = useSettings()
   const [step, setStep] = useState<HoofStep>('brush')
   const [progress, setProgress] = useState(0)
-  const [nails, setNails] = useState(0)
+  const [, setNails] = useState(0)
   const [shoeReady, setShoeReady] = useState(false)
+  const stepRef = useRef<HoofStep>('brush')
+  const nailsRef = useRef(0)
   const dirt = useRef(1)
   const filed = useRef(0)
   const draggingShoe = useRef(false)
@@ -25,13 +27,19 @@ export function HoofShoe() {
   const raf = useRef(0)
   const lastAudio = useRef(0)
 
+  const setStepSafe = (next: HoofStep) => {
+    stepRef.current = next
+    setStep(next)
+  }
+
   const reset = () => {
     dirt.current = 1
     filed.current = 0
     draggingShoe.current = false
     shoePos.current = { x: 0.78, y: 0.28 }
     sparks.current = []
-    setStep('brush')
+    nailsRef.current = 0
+    setStepSafe('brush')
     setProgress(0)
     setNails(0)
     setShoeReady(false)
@@ -47,8 +55,8 @@ export function HoofShoe() {
     const resize = () => {
       const rect = canvas.getBoundingClientRect()
       const dpr = Math.min(window.devicePixelRatio || 1, 2)
-      canvas.width = Math.floor(rect.width * dpr)
-      canvas.height = Math.floor(rect.height * dpr)
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr))
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr))
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     }
     resize()
@@ -136,13 +144,13 @@ export function HoofShoe() {
         ctx.fill()
       }
 
-      if (step === 'hammer' || step === 'done') {
+      if (stepRef.current === 'hammer' || stepRef.current === 'done') {
         ctx.strokeStyle = '#c5ced6'
         ctx.lineWidth = 9
         ctx.beginPath()
         ctx.arc(hx, hy + 10, 34, 0.25, Math.PI - 0.25)
         ctx.stroke()
-        for (let i = 0; i < nails; i += 1) {
+        for (let i = 0; i < nailsRef.current; i += 1) {
           ctx.fillStyle = '#6f7780'
           ctx.beginPath()
           ctx.arc(hx - 24 + i * 16, hy + 28, 3.5, 0, Math.PI * 2)
@@ -150,12 +158,11 @@ export function HoofShoe() {
         }
       }
 
-      if (step === 'hammer') {
-        const zone = 0.72
+      if (stepRef.current === 'hammer') {
         ctx.fillStyle = '#fff'
         ctx.fillRect(w * 0.18, 18, w * 0.64, 12)
         ctx.fillStyle = '#f0a3a8'
-        ctx.fillRect(w * 0.18 + w * 0.64 * (zone - 0.08), 18, w * 0.64 * 0.16, 12)
+        ctx.fillRect(w * 0.18 + w * 0.64 * 0.42, 18, w * 0.64 * 0.5, 12)
         ctx.fillStyle = '#4a3f45'
         ctx.fillRect(w * 0.18 + w * 0.64 * beat.current - 3, 14, 6, 20)
       }
@@ -177,7 +184,7 @@ export function HoofShoe() {
       observer.disconnect()
       cancelAnimationFrame(raf.current)
     }
-  }, [nails, step])
+  }, [])
 
   const localPoint = (e: ReactPointerEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current
@@ -188,30 +195,65 @@ export function HoofShoe() {
 
   const nearHoof = (x: number, y: number, w: number, h: number) => {
     const dx = x - w * 0.4
-    const dy = y - h * 0.5
-    return dx * dx / (w * 0.22) ** 2 + dy * dy / (h * 0.26) ** 2 < 1
+    const dy = y - h * 0.48
+    return dx * dx / (w * 0.28) ** 2 + dy * dy / (h * 0.3) ** 2 < 1
+  }
+
+  const applyBrushOrFile = (p: { x: number; y: number; w: number; h: number }, speed: number) => {
+    const current = stepRef.current
+    if (!nearHoof(p.x, p.y, p.w, p.h)) return
+    const now = performance.now()
+    if (current === 'brush') {
+      dirt.current = Math.max(0, dirt.current - 0.01 - speed * 0.00035)
+      setProgress(Math.round((1 - dirt.current) * 25))
+      audioEngine.updateSustain('hoof-brush', Math.min(0.12, 0.03 + speed * 0.004))
+      if (now - lastAudio.current > 140) {
+        void audioEngine.play('hoof.brush', { velocity: Math.min(1.4, speed / 18) })
+        lastAudio.current = now
+      }
+      if (dirt.current <= 0.04) {
+        setStepSafe('file')
+        setProgress(25)
+        audioEngine.stopSustain('hoof-brush')
+        haptic(12)
+      }
+    } else if (current === 'file') {
+      filed.current = Math.min(1, filed.current + 0.012 + speed * 0.0004)
+      setProgress(25 + Math.round(filed.current * 25))
+      audioEngine.updateSustain('hoof-file', Math.min(0.14, 0.04 + speed * 0.004))
+      if (now - lastAudio.current > 120) {
+        void audioEngine.play('hoof.file', { velocity: Math.min(1.4, speed / 16) })
+        lastAudio.current = now
+      }
+      if (filed.current >= 0.98) {
+        setStepSafe('shoe')
+        setProgress(50)
+        audioEngine.stopSustain('hoof-file')
+        haptic(12)
+      }
+    }
   }
 
   const onPointerDown = (e: ReactPointerEvent<HTMLCanvasElement>) => {
-    e.currentTarget.setPointerCapture(e.pointerId)
+    const canvas = canvasRef.current
+    canvas?.setPointerCapture(e.pointerId)
     void unlockAudio()
     const p = localPoint(e)
     pointer.current = { x: p.x, y: p.y, down: true }
-    if (step === 'brush') {
-      audioEngine.startSustain('hoof-brush', 'brush')
-    }
-    if (step === 'file') {
-      audioEngine.startSustain('hoof-file', 'brush')
-    }
-    if (step === 'shoe') {
+    const current = stepRef.current
+    if (current === 'brush') audioEngine.startSustain('hoof-brush', 'brush')
+    if (current === 'file') audioEngine.startSustain('hoof-file', 'brush')
+    if (current === 'brush' || current === 'file') applyBrushOrFile(p, 2)
+    if (current === 'shoe') {
       const sx = shoePos.current.x * p.w
       const sy = shoePos.current.y * p.h
-      if (Math.hypot(p.x - sx, p.y - sy) < 56) draggingShoe.current = true
+      if (Math.hypot(p.x - sx, p.y - sy) < 80) draggingShoe.current = true
     }
-    if (step === 'hammer') {
-      const inBeat = beat.current > 0.64 && beat.current < 0.82
+    if (current === 'hammer') {
+      const inBeat = beat.current > 0.42 && beat.current < 0.95
       if (inBeat) {
-        const next = nails + 1
+        const next = nailsRef.current + 1
+        nailsRef.current = next
         setNails(next)
         haptic([8, 16, 8])
         void audioEngine.play('hoof.hammer', { intensity: 1 })
@@ -227,7 +269,7 @@ export function HoofShoe() {
         }
         setProgress(75 + next * 6)
         if (next >= 4) {
-          setStep('done')
+          setStepSafe('done')
           setProgress(100)
           void audioEngine.play('hoof.complete')
           haptic([20, 40, 20, 40, 30])
@@ -243,41 +285,8 @@ export function HoofShoe() {
     const p = localPoint(e)
     const speed = Math.hypot(p.x - pointer.current.x, p.y - pointer.current.y)
     pointer.current = { x: p.x, y: p.y, down: true }
-    const now = performance.now()
-
-    if (step === 'brush' && nearHoof(p.x, p.y, p.w, p.h)) {
-      dirt.current = Math.max(0, dirt.current - 0.035 - speed * 0.0015)
-      setProgress(Math.round((1 - dirt.current) * 25))
-      audioEngine.updateSustain('hoof-brush', Math.min(0.12, 0.03 + speed * 0.004))
-      if (now - lastAudio.current > 140) {
-        void audioEngine.play('hoof.brush', { velocity: Math.min(1.4, speed / 18) })
-        lastAudio.current = now
-      }
-      if (dirt.current <= 0.04) {
-        setStep('file')
-        setProgress(25)
-        audioEngine.stopSustain('hoof-brush')
-        haptic(12)
-      }
-    }
-
-    if (step === 'file' && nearHoof(p.x, p.y, p.w, p.h)) {
-      filed.current = Math.min(1, filed.current + 0.03 + speed * 0.0012)
-      setProgress(25 + Math.round(filed.current * 25))
-      audioEngine.updateSustain('hoof-file', Math.min(0.14, 0.04 + speed * 0.004))
-      if (now - lastAudio.current > 120) {
-        void audioEngine.play('hoof.file', { velocity: Math.min(1.4, speed / 16) })
-        lastAudio.current = now
-      }
-      if (filed.current >= 0.98) {
-        setStep('shoe')
-        setProgress(50)
-        audioEngine.stopSustain('hoof-file')
-        haptic(12)
-      }
-    }
-
-    if (step === 'shoe' && draggingShoe.current) {
+    applyBrushOrFile(p, speed)
+    if (stepRef.current === 'shoe' && draggingShoe.current) {
       shoePos.current = { x: p.x / p.w, y: p.y / p.h }
     }
   }
@@ -286,13 +295,13 @@ export function HoofShoe() {
     pointer.current.down = false
     audioEngine.stopSustain('hoof-brush')
     audioEngine.stopSustain('hoof-file')
-    if (step === 'shoe' && draggingShoe.current) {
+    if (stepRef.current === 'shoe' && draggingShoe.current) {
       draggingShoe.current = false
       const p = localPoint(e)
-      if (nearHoof(p.x, p.y, p.w, p.h) || (p.y > p.h * 0.6 && p.x < p.w * 0.62)) {
+      if (nearHoof(p.x, p.y, p.w, p.h) || (p.y > p.h * 0.55 && p.x < p.w * 0.7)) {
         shoePos.current = { x: 0.4, y: 0.52 }
         setShoeReady(true)
-        setStep('hammer')
+        setStepSafe('hammer')
         setProgress(75)
         void audioEngine.play('hoof.snap')
         haptic(16)

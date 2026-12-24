@@ -5,7 +5,7 @@ export function AudioControls({ compact = false }: { compact?: boolean }) {
 
   return (
     <div
-      className={`flex items-center gap-2 ${compact ? '' : 'flex-wrap justify-end'}`}
+      className={`flex min-w-0 items-center gap-2 ${compact ? 'shrink' : 'flex-wrap justify-end'}`}
       onPointerDown={() => {
         void unlockAudio()
       }}

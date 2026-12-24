@@ -49,8 +49,8 @@ export function SquishLab() {
     const resize = () => {
       const rect = canvas.getBoundingClientRect()
       const dpr = Math.min(window.devicePixelRatio || 1, 2)
-      canvas.width = Math.floor(rect.width * dpr)
-      canvas.height = Math.floor(rect.height * dpr)
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr))
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr))
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     }
     resize()
@@ -59,14 +59,14 @@ export function SquishLab() {
 
     const draw = () => {
       const p = phys.current
-      p.sx += (p.tx - p.sx) * (p.down ? 0.28 : 0.08)
-      p.sy += (p.ty - p.sy) * (p.down ? 0.28 : 0.08)
-      p.press += ((p.down ? 1 : 0) - p.press) * 0.12
+      p.sx += (p.tx - p.sx) * (p.down ? 0.35 : 0.07)
+      p.sy += (p.ty - p.sy) * (p.down ? 0.35 : 0.07)
+      p.press += ((p.down ? 1 : 0) - p.press) * 0.16
       if (!p.down) {
-        p.tx += (1 - p.tx) * 0.06
-        p.ty += (1 - p.ty) * 0.06
-        p.ox *= 0.9
-        p.oy *= 0.9
+        p.tx += (1 - p.tx) * 0.045
+        p.ty += (1 - p.ty) * 0.045
+        p.ox *= 0.92
+        p.oy *= 0.92
       }
 
       const w = canvas.clientWidth
@@ -86,11 +86,10 @@ export function SquishLab() {
       ctx.translate(cx, cy)
       ctx.fillStyle = current.shade
       ctx.beginPath()
-      ctx.ellipse(6, 10, rx, ry, 0, 0, Math.PI * 2)
+      ctx.ellipse(8, 14, rx, ry, 0, 0, Math.PI * 2)
       ctx.fill()
-      const light = 1 - compress * 0.12
       ctx.fillStyle = current.color
-      ctx.globalAlpha = light
+      ctx.globalAlpha = 1 - compress * 0.18
       ctx.beginPath()
       if (kindRef.current === 'stress-cube') {
         ctx.roundRect(-rx, -ry, rx * 2, ry * 2, 18)
@@ -110,8 +109,8 @@ export function SquishLab() {
 
       ctx.fillStyle = '#4a3f45'
       ctx.beginPath()
-      ctx.ellipse(-rx * 0.28, -ry * 0.08, 5, 6 + compress * 2, 0, 0, Math.PI * 2)
-      ctx.ellipse(rx * 0.28, -ry * 0.08, 5, 6 + compress * 2, 0, 0, Math.PI * 2)
+      ctx.ellipse(-rx * 0.28, -ry * 0.08, 5, 6 + compress * 3, 0, 0, Math.PI * 2)
+      ctx.ellipse(rx * 0.28, -ry * 0.08, 5, 6 + compress * 3, 0, 0, Math.PI * 2)
       ctx.fill()
       ctx.strokeStyle = '#c97b84'
       ctx.lineWidth = 3
@@ -137,14 +136,16 @@ export function SquishLab() {
   }
 
   const onPointerDown = (e: ReactPointerEvent<HTMLCanvasElement>) => {
-    e.currentTarget.setPointerCapture(e.pointerId)
+    canvasRef.current?.setPointerCapture(e.pointerId)
     void unlockAudio()
     const p = point(e)
     phys.current.down = true
     phys.current.lastX = p.x
     phys.current.lastY = p.y
-    phys.current.tx = 1.18
-    phys.current.ty = 0.78
+    phys.current.tx = 1.48
+    phys.current.ty = 0.52
+    phys.current.sx = 1.28
+    phys.current.sy = 0.68
     haptic(14)
     void audioEngine.play('squish.press', { intensity: 0.9, velocity: 0.6 })
     audioEngine.startSustain('squish', 'stretch')
@@ -159,10 +160,10 @@ export function SquishLab() {
     phys.current.vel = vel
     phys.current.lastX = p.x
     phys.current.lastY = p.y
-    phys.current.ox += dx * 0.35
-    phys.current.oy += dy * 0.35
-    phys.current.tx = 1.18 + Math.min(0.45, Math.abs(phys.current.ox) / 180)
-    phys.current.ty = 0.78 - Math.min(0.18, Math.abs(phys.current.oy) / 260)
+    phys.current.ox += dx * 0.45
+    phys.current.oy += dy * 0.45
+    phys.current.tx = 1.48 + Math.min(0.55, Math.abs(phys.current.ox) / 140)
+    phys.current.ty = 0.52 - Math.min(0.12, Math.abs(phys.current.oy) / 280)
     audioEngine.updateSustain('squish', Math.min(0.12, vel * 0.006))
     const now = performance.now()
     if (vel > 4 && now - lastSound.current > 90) {
@@ -174,8 +175,8 @@ export function SquishLab() {
   const onPointerUp = () => {
     if (!phys.current.down) return
     phys.current.down = false
-    phys.current.tx = 0.92
-    phys.current.ty = 1.12
+    phys.current.tx = 0.82
+    phys.current.ty = 1.28
     audioEngine.stopSustain('squish')
     void audioEngine.play('squish.release', { intensity: 0.85 })
     haptic(10)

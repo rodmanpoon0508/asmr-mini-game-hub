@@ -30,11 +30,12 @@ export function EarSpa() {
   const raf = useRef(0)
   const lastSound = useRef(0)
   const done = useRef(false)
+  const stroke = useRef(0)
 
   const seed = () => {
     specks.current = Array.from({ length: 14 }, (_, i) => ({
-      x: 0.58 + Math.sin(i * 1.7) * 0.035,
-      y: 0.5 + Math.cos(i * 1.3) * 0.045,
+      x: 0.52 + Math.sin(i * 1.7) * 0.06,
+      y: 0.5 + Math.cos(i * 1.3) * 0.07,
       r: 3 + (i % 3),
       gone: false,
     }))
@@ -44,6 +45,7 @@ export function EarSpa() {
     seed()
     sparkles.current = []
     done.current = false
+    stroke.current = 0
     setClean(0)
     setComfort(40)
     setSensitivity(0.3)
@@ -63,8 +65,8 @@ export function EarSpa() {
     const resize = () => {
       const rect = canvas.getBoundingClientRect()
       const dpr = Math.min(window.devicePixelRatio || 1, 2)
-      canvas.width = Math.floor(rect.width * dpr)
-      canvas.height = Math.floor(rect.height * dpr)
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr))
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr))
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     }
     resize()
@@ -96,23 +98,23 @@ export function EarSpa() {
       ctx.fill()
       ctx.fillStyle = '#e8a892'
       ctx.beginPath()
-      ctx.ellipse(w * 0.58, h * 0.5, Math.min(w * 0.07, 46), Math.min(h * 0.1, 48), 0.2, 0, Math.PI * 2)
+      ctx.ellipse(w * 0.52, h * 0.5, Math.min(w * 0.12, 70), Math.min(h * 0.14, 72), 0.15, 0, Math.PI * 2)
       ctx.fill()
 
-      for (const s of specks.current) {
-        if (s.gone) continue
+      for (const speck of specks.current) {
+        if (speck.gone) continue
         ctx.fillStyle = '#d9b48a'
         ctx.beginPath()
-        ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2)
+        ctx.arc(speck.x * w, speck.y * h, speck.r, 0, Math.PI * 2)
         ctx.fill()
       }
 
-      sparkles.current = sparkles.current.filter((s) => s.life > 0)
-      for (const s of sparkles.current) {
-        s.life -= 0.03
-        ctx.fillStyle = `rgba(255,255,255,${s.life})`
+      sparkles.current = sparkles.current.filter((spark) => spark.life > 0)
+      for (const spark of sparkles.current) {
+        spark.life -= 0.03
+        ctx.fillStyle = `rgba(255,255,255,${spark.life})`
         ctx.beginPath()
-        ctx.arc(s.x, s.y, 3, 0, Math.PI * 2)
+        ctx.arc(spark.x, spark.y, 3, 0, Math.PI * 2)
         ctx.fill()
       }
 
@@ -142,15 +144,15 @@ export function EarSpa() {
     return { x: e.clientX - rect.left, y: e.clientY - rect.top, w: rect.width, h: rect.height }
   }
 
-  const inCanal = (x: number, y: number, w: number, h: number) => {
-    const dx = (x - w * 0.58) / Math.max(46, w * 0.1)
-    const dy = (y - h * 0.5) / Math.max(48, h * 0.12)
-    return dx * dx + dy * dy < 1.15
+  const onEar = (x: number, y: number, w: number, h: number) => {
+    const dx = (x - w * 0.5) / (w * 0.28)
+    const dy = (y - h * 0.5) / (h * 0.34)
+    return dx * dx + dy * dy < 1
   }
 
   const refreshMeters = () => {
     const left = specks.current.filter((s) => !s.gone).length
-    const nextClean = Math.round((1 - left / specks.current.length) * 100)
+    const nextClean = Math.round((1 - left / Math.max(1, specks.current.length)) * 100)
     setClean(nextClean)
     if (nextClean >= 100 && !done.current) {
       done.current = true
@@ -160,7 +162,7 @@ export function EarSpa() {
   }
 
   const onPointerDown = (e: ReactPointerEvent<HTMLCanvasElement>) => {
-    e.currentTarget.setPointerCapture(e.pointerId)
+    canvasRef.current?.setPointerCapture(e.pointerId)
     void unlockAudio()
     const p = local(e)
     pointer.current = { x: p.x, y: p.y, down: true, lastAngle: 0 }
@@ -175,34 +177,34 @@ export function EarSpa() {
     const dy = p.y - pointer.current.y
     const speed = Math.hypot(dx, dy)
     const angle = Math.atan2(dy, dx)
-    const turning = Math.abs(angle - pointer.current.lastAngle)
     pointer.current = { x: p.x, y: p.y, down: true, lastAngle: angle }
 
-    const slow = speed < 10
-    setSensitivity(slow ? Math.max(0.12, sensitivity - 0.01) : Math.min(1, 0.25 + speed / 40))
-    if (slow) setComfort((c) => Math.min(100, c + 0.4))
-    else setComfort((c) => Math.max(8, c - 0.25))
+    if (!onEar(p.x, p.y, p.w, p.h) || speed < 0.4) return
+
+    const slow = speed < 14
+    setSensitivity(slow ? 0.18 : Math.min(1, 0.3 + speed / 40))
+    setComfort((c) => Math.min(96, Math.max(8, c + (slow ? 0.45 : -0.3))))
+    stroke.current += 1
 
     const now = performance.now()
-    if (!inCanal(p.x, p.y, p.w, p.h)) return
+    const currentTool = toolRef.current
 
-    if (toolRef.current === 'swab') {
+    if (currentTool === 'swab') {
       audioEngine.updateSustain('ear-swab', Math.min(0.1, 0.03 + speed * 0.003))
-      if (turning > 0.2 || speed > 2) {
-        for (const s of specks.current) {
-          if (!s.gone && Math.hypot(s.x * p.w - p.x, s.y * p.h - p.y) < 18) s.gone = true
-        }
-        refreshMeters()
+      for (const speck of specks.current) {
+        if (!speck.gone && Math.hypot(speck.x * p.w - p.x, speck.y * p.h - p.y) < 22) speck.gone = true
       }
+      refreshMeters()
       if (now - lastSound.current > 140) {
         void audioEngine.play('ear.swab', { velocity: Math.min(1.2, speed / 16) })
         lastSound.current = now
       }
     }
 
-    if (toolRef.current === 'feather') {
+    if (currentTool === 'feather') {
       audioEngine.updateSustain('ear-feather', Math.min(0.08, 0.02 + speed * 0.002))
       sparkles.current.push({ x: p.x, y: p.y, life: 1 })
+      setComfort((c) => Math.min(100, c + 0.55))
       if (now - lastSound.current > 180) {
         void audioEngine.play('ear.brush', { velocity: Math.min(1.1, speed / 18) })
         void audioEngine.play('ear.calm', { intensity: 0.4 })
@@ -210,16 +212,26 @@ export function EarSpa() {
       }
     }
 
-    if (toolRef.current === 'pick' && speed < 12) {
-      for (const s of specks.current) {
-        if (!s.gone && Math.hypot(s.x * p.w - p.x, s.y * p.h - p.y) < 14) {
-          s.gone = true
+    if (currentTool === 'pick') {
+      let removed = false
+      for (const speck of specks.current) {
+        if (!speck.gone && Math.hypot(speck.x * p.w - p.x, speck.y * p.h - p.y) < 36) {
+          speck.gone = true
+          removed = true
           haptic(8)
           void audioEngine.play('ear.pick')
-          refreshMeters()
           break
         }
       }
+      if (!removed && slow && stroke.current % 2 === 0) {
+        const next = specks.current.find((speck) => !speck.gone)
+        if (next) {
+          next.gone = true
+          removed = true
+        }
+      }
+      setComfort((c) => Math.min(100, c + 0.4))
+      if (removed) refreshMeters()
     }
   }
 
