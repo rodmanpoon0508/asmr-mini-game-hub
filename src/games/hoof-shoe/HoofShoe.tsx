@@ -63,9 +63,44 @@ export function HoofShoe() {
     const observer = new ResizeObserver(resize)
     observer.observe(canvas)
 
+    const drawHorseshoe = (x: number, y: number, scale: number, seated: boolean) => {
+      ctx.save()
+      ctx.translate(x, y)
+      ctx.scale(scale, scale)
+      ctx.lineCap = 'round'
+      ctx.lineJoin = 'round'
+      ctx.strokeStyle = seated ? '#d5dde4' : '#c5ced6'
+      ctx.lineWidth = 16
+      ctx.beginPath()
+      ctx.moveTo(-38, -6)
+      ctx.quadraticCurveTo(-42, 46, 0, 52)
+      ctx.quadraticCurveTo(42, 46, 38, -6)
+      ctx.stroke()
+      ctx.strokeStyle = '#eef3f6'
+      ctx.lineWidth = 5
+      ctx.beginPath()
+      ctx.moveTo(-30, 0)
+      ctx.quadraticCurveTo(-32, 36, 0, 40)
+      ctx.quadraticCurveTo(32, 36, 30, 0)
+      ctx.stroke()
+      ctx.fillStyle = '#8b949c'
+      for (const hole of [
+        [-28, 10],
+        [-16, 34],
+        [16, 34],
+        [28, 10],
+      ] as const) {
+        ctx.beginPath()
+        ctx.arc(hole[0], hole[1], 3.2, 0, Math.PI * 2)
+        ctx.fill()
+      }
+      ctx.restore()
+    }
+
     const draw = (t: number) => {
       const w = canvas.clientWidth
       const h = canvas.clientHeight
+      const current = stepRef.current
       beat.current = (Math.sin(t / 280) + 1) / 2
       ctx.clearRect(0, 0, w, h)
       ctx.fillStyle = '#e7f0e4'
@@ -90,81 +125,101 @@ export function HoofShoe() {
       ctx.fill()
 
       const hx = w * 0.4
-      const hy = h * 0.42
+      const hy = h * 0.34
       ctx.fillStyle = '#8d5a3c'
       ctx.beginPath()
-      ctx.roundRect(hx - 28, hy - h * 0.22, 56, h * 0.22, 18)
+      ctx.roundRect(hx - 26, hy - h * 0.16, 52, h * 0.2, 16)
       ctx.fill()
-      ctx.fillStyle = '#c4a07a'
-      ctx.beginPath()
-      ctx.moveTo(hx - 70, hy)
-      ctx.quadraticCurveTo(hx - 78, hy + 70, hx, hy + 86)
-      ctx.quadraticCurveTo(hx + 78, hy + 70, hx + 70, hy)
-      ctx.quadraticCurveTo(hx, hy + 18, hx - 70, hy)
-      ctx.fill()
-      ctx.strokeStyle = '#6d4c38'
-      ctx.lineWidth = 6
-      ctx.beginPath()
-      ctx.moveTo(hx - 48, hy + 18)
-      ctx.quadraticCurveTo(hx, hy + 72, hx + 48, hy + 18)
-      ctx.stroke()
 
-      if (dirt.current > 0.02) {
-        ctx.fillStyle = `rgba(92, 64, 42, ${0.55 * dirt.current})`
-        for (let i = 0; i < 18; i += 1) {
-          const dx = hx + Math.sin(i * 2.1) * 40
-          const dy = hy + Math.cos(i * 1.7) * 28
+      const muddy = current === 'brush' ? dirt.current : 0
+      ctx.fillStyle = muddy > 0.05 ? '#a67c52' : '#d7b48a'
+      ctx.beginPath()
+      ctx.moveTo(hx - 62, hy + 18)
+      ctx.quadraticCurveTo(hx - 70, hy + 78, hx, hy + 92)
+      ctx.quadraticCurveTo(hx + 70, hy + 78, hx + 62, hy + 18)
+      ctx.quadraticCurveTo(hx, hy + 34, hx - 62, hy + 18)
+      ctx.fill()
+
+      ctx.fillStyle = muddy > 0.05 ? '#8f6844' : '#c9a276'
+      ctx.beginPath()
+      ctx.ellipse(hx, hy + 58, 34, 22, 0, 0, Math.PI * 2)
+      ctx.fill()
+
+      if (muddy > 0.02) {
+        ctx.fillStyle = `rgba(78, 52, 32, ${0.72 * muddy})`
+        for (let i = 0; i < 16; i += 1) {
+          const dx = hx + Math.sin(i * 2.1) * 38
+          const dy = hy + 42 + Math.cos(i * 1.7) * 22
           ctx.beginPath()
-          ctx.ellipse(dx, dy, 10, 6, i, 0, Math.PI * 2)
+          ctx.ellipse(dx, dy, 12, 7, i, 0, Math.PI * 2)
           ctx.fill()
         }
       }
 
-      if (filed.current > 0) {
-        ctx.strokeStyle = `rgba(232, 214, 186, ${filed.current})`
-        ctx.lineWidth = 5
+      if (current === 'file' || filed.current > 0) {
+        const trim = current === 'file' ? Math.max(0.35, filed.current) : 1
+        ctx.strokeStyle = `rgba(244, 228, 200, ${0.55 + trim * 0.4})`
+        ctx.lineWidth = 7
         ctx.beginPath()
-        ctx.ellipse(hx, hy + 18, w * 0.13, h * 0.08, 0, 0.2, Math.PI - 0.2)
+        ctx.moveTo(hx - 54, hy + 28)
+        ctx.quadraticCurveTo(hx - 58, hy + 78, hx, hy + 90)
+        ctx.quadraticCurveTo(hx + 58, hy + 78, hx + 54, hy + 28)
         ctx.stroke()
       }
 
-      const sx = shoePos.current.x * w
-      const sy = shoePos.current.y * h
-      ctx.strokeStyle = '#c5ced6'
-      ctx.lineWidth = 12
-      ctx.lineCap = 'round'
-      ctx.beginPath()
-      ctx.moveTo(sx - 34, sy - 8)
-      ctx.quadraticCurveTo(sx, sy + 48, sx + 34, sy - 8)
-      ctx.stroke()
-      ctx.fillStyle = '#9aa3ad'
-      for (const nx of [-22, 0, 22]) {
-        ctx.beginPath()
-        ctx.arc(sx + nx, sy + 8, 3, 0, Math.PI * 2)
-        ctx.fill()
+      if (current === 'brush' && pointer.current.down) {
+        ctx.save()
+        ctx.translate(pointer.current.x, pointer.current.y)
+        ctx.rotate(-0.6)
+        ctx.fillStyle = '#c4a07a'
+        ctx.fillRect(-6, -28, 12, 34)
+        ctx.fillStyle = '#8d5a3c'
+        ctx.fillRect(-14, 4, 28, 10)
+        ctx.restore()
       }
 
-      if (stepRef.current === 'hammer' || stepRef.current === 'done') {
-        ctx.strokeStyle = '#c5ced6'
-        ctx.lineWidth = 9
-        ctx.beginPath()
-        ctx.arc(hx, hy + 10, 34, 0.25, Math.PI - 0.25)
-        ctx.stroke()
-        for (let i = 0; i < nailsRef.current; i += 1) {
-          ctx.fillStyle = '#6f7780'
+      if (current === 'file' && pointer.current.down) {
+        ctx.save()
+        ctx.translate(pointer.current.x, pointer.current.y)
+        ctx.rotate(0.5)
+        ctx.fillStyle = '#b7c0c8'
+        ctx.fillRect(-5, -30, 10, 46)
+        ctx.restore()
+      }
+
+      if (current === 'shoe') {
+        drawHorseshoe(shoePos.current.x * w, shoePos.current.y * h, 1, false)
+      }
+
+      if (current === 'hammer' || current === 'done') {
+        drawHorseshoe(hx, hy + 28, 1.05, true)
+        const nailCount = current === 'done' ? 4 : nailsRef.current
+        for (let i = 0; i < 4; i += 1) {
+          ctx.fillStyle = i < nailCount ? '#5f676f' : '#9aa3ad'
           ctx.beginPath()
-          ctx.arc(hx - 24 + i * 16, hy + 28, 3.5, 0, Math.PI * 2)
+          ctx.arc(hx - 28 + i * 18, hy + 62, i < nailCount ? 3.8 : 2.6, 0, Math.PI * 2)
           ctx.fill()
         }
       }
 
-      if (stepRef.current === 'hammer') {
+      if (current === 'hammer') {
         ctx.fillStyle = '#fff'
         ctx.fillRect(w * 0.18, 18, w * 0.64, 12)
         ctx.fillStyle = '#f0a3a8'
         ctx.fillRect(w * 0.18 + w * 0.64 * 0.42, 18, w * 0.64 * 0.5, 12)
         ctx.fillStyle = '#4a3f45'
         ctx.fillRect(w * 0.18 + w * 0.64 * beat.current - 3, 14, 6, 20)
+      }
+
+      if (current === 'done') {
+        for (let i = 0; i < 14; i += 1) {
+          const px = hx + Math.sin(t / 280 + i) * (50 + (i % 4) * 10)
+          const py = hy - 10 + Math.cos(t / 320 + i * 0.7) * 28
+          ctx.fillStyle = i % 2 === 0 ? '#f4c7c3' : '#f6d3b0'
+          ctx.beginPath()
+          ctx.arc(px, py, 4, 0, Math.PI * 2)
+          ctx.fill()
+        }
       }
 
       sparks.current = sparks.current.filter((s) => s.life > 0)
@@ -195,8 +250,8 @@ export function HoofShoe() {
 
   const nearHoof = (x: number, y: number, w: number, h: number) => {
     const dx = x - w * 0.4
-    const dy = y - h * 0.48
-    return dx * dx / (w * 0.28) ** 2 + dy * dy / (h * 0.3) ** 2 < 1
+    const dy = y - h * 0.46
+    return dx * dx / (w * 0.28) ** 2 + dy * dy / (h * 0.32) ** 2 < 1
   }
 
   const applyBrushOrFile = (p: { x: number; y: number; w: number; h: number }, speed: number) => {
@@ -340,17 +395,21 @@ export function HoofShoe() {
             </span>
           ))}
         </div>
-        <canvas
-          ref={canvasRef}
-          className="game-stage min-h-[320px] w-full flex-1 rounded-[22px]"
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={onPointerUp}
-          onPointerCancel={onPointerUp}
-        />
-        {step === 'done' && (
-          <p className="mt-3 text-center font-display text-xl font-bold">Completed — tap Reset for another shoe.</p>
-        )}
+        <div className="relative min-h-[240px] flex-1 sm:min-h-[320px]">
+          <canvas
+            ref={canvasRef}
+            className="game-stage absolute inset-0 h-full w-full rounded-[22px]"
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={onPointerUp}
+            onPointerCancel={onPointerUp}
+          />
+          {step === 'done' && (
+            <p className="pointer-events-none absolute inset-x-3 bottom-3 rounded-full bg-white/90 px-3 py-2 text-center font-display text-lg font-bold">
+              Completed — tap Reset for another shoe.
+            </p>
+          )}
+        </div>
         {step === 'shoe' && !shoeReady && (
           <p className="mt-2 text-center text-xs font-bold text-cocoa">The horseshoe starts on the right. Drag it into place.</p>
         )}
