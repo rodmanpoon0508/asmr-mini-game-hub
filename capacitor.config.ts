@@ -7,12 +7,12 @@ const config: CapacitorConfig = {
   ios: {
     contentInset: 'never',
     preferredContentMode: 'mobile',
-    backgroundColor: '#f7efe6',
+    backgroundColor: '#f6f2ec',
   },
   plugins: {
     SplashScreen: {
       launchAutoHide: false,
-      backgroundColor: '#f7efe6',
+      backgroundColor: '#f6f2ec',
       showSpinner: false,
     },
   },
