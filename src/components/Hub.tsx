@@ -68,7 +68,7 @@ export function Hub() {
 
   return (
     <div
-      className="mx-auto flex min-h-svh w-full max-w-5xl flex-col px-4 pb-8 pt-4"
+      className="safe-screen mx-auto flex min-h-svh w-full max-w-5xl flex-col"
       onPointerDown={() => {
         void unlockAudio()
       }}

@@ -1,5 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { Hub } from './components/Hub'
+import { Splash } from './components/Splash'
 import { SettingsProvider } from './context/SettingsContext'
 import { EarSpa } from './games/ear-spa/EarSpa'
 import { HoofShoe } from './games/hoof-shoe/HoofShoe'
@@ -13,7 +14,8 @@ export default function App() {
     <SettingsProvider>
       <BrowserRouter>
         <Routes>
-          <Route path="/" element={<Hub />} />
+          <Route path="/" element={<Splash />} />
+          <Route path="/games" element={<Hub />} />
           <Route path="/mukbang" element={<MukbangFeed />} />
           <Route path="/hoof-shoe" element={<HoofShoe />} />
           <Route path="/squish-lab" element={<SquishLab />} />

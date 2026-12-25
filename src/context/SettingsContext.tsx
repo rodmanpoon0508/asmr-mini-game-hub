@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from 'react'
 import { audioEngine } from '../audio/engine'
-import { pulseHaptics } from '../hooks/useHaptics'
+import { pulseHaptics } from '../haptics'
 
 type Settings = {
   muted: boolean
