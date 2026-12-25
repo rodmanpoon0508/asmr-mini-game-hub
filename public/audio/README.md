@@ -26,6 +26,17 @@ public/audio/ear/brush.mp3
 public/audio/ear/pick.mp3
 public/audio/ear/calm.mp3
 public/audio/ear/complete.mp3
+public/audio/soap/scrape.mp3
+public/audio/soap/cut.mp3
+public/audio/soap/clatter.mp3
+public/audio/soap/complete.mp3
+public/audio/keycap/lube.mp3
+public/audio/keycap/snap.mp3
+public/audio/keycap/cap.mp3
+public/audio/keycap/thock.mp3
+public/audio/keycap/creamy.mp3
+public/audio/keycap/clicky.mp3
+public/audio/keycap/complete.mp3
 ```
 
 Registry: `/agent/src/audio/registry.ts`

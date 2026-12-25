@@ -1,4 +1,4 @@
-export type GameId = 'mukbang' | 'hoof-shoe' | 'squish-lab' | 'ear-spa'
+export type GameId = 'mukbang' | 'hoof-shoe' | 'squish-lab' | 'ear-spa' | 'soap-slice' | 'keycap-studio'
 
 export type GameMeta = {
   id: GameId
@@ -17,3 +17,15 @@ export type SquishKind = 'mochi-cat' | 'cloud-bread' | 'stress-cube' | 'jelly-be
 export type EarTool = 'swab' | 'feather' | 'pick'
 
 export type HoofStep = 'brush' | 'file' | 'shoe' | 'hammer' | 'done'
+
+export type SoapKind = 'pastel-swirl' | 'honeycomb' | 'mint-glycerin' | 'lavender-marble'
+
+export type SoapTool = 'box-cutter' | 'wavy-blade' | 'scoop'
+
+export type KeycapStep = 'lube' | 'build' | 'type'
+
+export type KeycapLayout = 'macro' | 'sixty'
+
+export type KeycapTheme = 'matcha' | 'pudding' | 'retro-cream' | 'pastel-pink'
+
+export type KeycapProfile = 'thocky' | 'creamy' | 'clicky'

@@ -55,3 +55,33 @@ export function EarPreview() {
     </svg>
   )
 }
+
+export function SoapPreview() {
+  return (
+    <svg viewBox="0 0 160 110" className="h-full w-full" aria-hidden>
+      <rect width="160" height="110" rx="18" fill="#f3e4d4" />
+      <rect x="22" y="72" width="116" height="22" rx="6" fill="#c4a07a" />
+      <rect x="48" y="28" width="64" height="46" rx="10" fill="#f7c7d8" />
+      <path d="M56 40c10 8 18-6 28 4 8 8 16-4 24 2" fill="none" stroke="#e7a8c4" strokeWidth="4" />
+      <path d="M54 56c12 6 20-4 32 2 8 4 16-2 22 2" fill="none" stroke="#d9c8ef" strokeWidth="3" />
+      <rect x="108" y="22" width="8" height="36" rx="2" fill="#d9dee4" transform="rotate(28 112 40)" />
+      <path d="M118 58c8 2 10 10 4 16" fill="none" stroke="#f4efe8" strokeWidth="5" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+export function KeycapPreview() {
+  return (
+    <svg viewBox="0 0 160 110" className="h-full w-full" aria-hidden>
+      <rect width="160" height="110" rx="18" fill="#e8efe4" />
+      <rect x="28" y="30" width="104" height="58" rx="10" fill="#8d9a86" />
+      <rect x="36" y="38" width="20" height="18" rx="4" fill="#f4efe4" />
+      <rect x="60" y="38" width="20" height="18" rx="4" fill="#c9e4d4" />
+      <rect x="84" y="38" width="20" height="18" rx="4" fill="#f4efe4" />
+      <rect x="108" y="38" width="16" height="18" rx="4" fill="#f6d3b0" />
+      <rect x="36" y="60" width="20" height="18" rx="4" fill="#c9e4d4" />
+      <rect x="60" y="60" width="44" height="18" rx="4" fill="#f4efe4" />
+      <rect x="108" y="60" width="16" height="18" rx="4" fill="#d9c8ef" />
+    </svg>
+  )
+}

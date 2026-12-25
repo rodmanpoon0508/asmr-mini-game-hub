@@ -133,10 +133,79 @@ export function synthesize(ctx: AudioContext, dest: AudioNode, id: SoundId, opti
       break
     case 'hoof.complete':
     case 'ear.complete':
+    case 'soap.complete':
+    case 'keycap.complete':
       playTone(ctx, dest, { freq: 392, duration: 0.22, peak: 0.08 * intensity })
       playTone(ctx, dest, { freq: 523, duration: 0.28, peak: 0.08 * intensity })
       playTone(ctx, dest, { freq: 659, duration: 0.36, peak: 0.07 * intensity })
       playTone(ctx, dest, { freq: 784, duration: 0.5, peak: 0.06 * intensity })
+      break
+    case 'soap.scrape':
+      playNoise(ctx, dest, {
+        duration: 0.16,
+        peak: 0.11 * intensity * (0.55 + velocity * 0.5),
+        type: 'bandpass',
+        freq: 1400 + velocity * 900,
+        q: 0.7,
+      })
+      playNoise(ctx, dest, {
+        duration: 0.1,
+        peak: 0.05 * intensity,
+        type: 'highpass',
+        freq: 2600,
+        q: 0.5,
+      })
+      break
+    case 'soap.cut':
+      playNoise(ctx, dest, {
+        duration: 0.09,
+        peak: 0.18 * intensity * (0.6 + velocity * 0.4),
+        type: 'highpass',
+        freq: 2800 + velocity * 800,
+        q: 1.1,
+      })
+      playTone(ctx, dest, { freq: 1680, duration: 0.06, peak: 0.04 * intensity, type: 'triangle' })
+      playTone(ctx, dest, { freq: 240, duration: 0.05, peak: 0.03 * intensity, type: 'square' })
+      break
+    case 'soap.clatter':
+      playTone(ctx, dest, { freq: 190, duration: 0.08, peak: 0.08 * intensity, type: 'triangle' })
+      playTone(ctx, dest, { freq: 320, duration: 0.06, peak: 0.04 * intensity, type: 'sine' })
+      playNoise(ctx, dest, { duration: 0.07, peak: 0.07 * intensity, type: 'bandpass', freq: 720, q: 1.2 })
+      break
+    case 'keycap.lube':
+      playNoise(ctx, dest, {
+        duration: 0.22,
+        peak: 0.07 * intensity * velocity,
+        type: 'highpass',
+        freq: 2400,
+        q: 0.5,
+        attack: 0.03,
+      })
+      playNoise(ctx, dest, { duration: 0.18, peak: 0.04 * intensity, type: 'bandpass', freq: 3800, q: 0.6 })
+      break
+    case 'keycap.snap':
+      playTone(ctx, dest, { freq: 280, duration: 0.07, peak: 0.1 * intensity, type: 'square' })
+      playNoise(ctx, dest, { duration: 0.06, peak: 0.1 * intensity, type: 'highpass', freq: 2200 })
+      playTone(ctx, dest, { freq: 920, duration: 0.05, peak: 0.04 * intensity, type: 'triangle' })
+      break
+    case 'keycap.cap':
+      playTone(ctx, dest, { freq: 340, duration: 0.08, peak: 0.08 * intensity, type: 'triangle' })
+      playNoise(ctx, dest, { duration: 0.05, peak: 0.08 * intensity, type: 'bandpass', freq: 1600 })
+      break
+    case 'keycap.thock':
+      playTone(ctx, dest, { freq: 92, duration: 0.12, peak: 0.16 * intensity, slide: 58, type: 'sine' })
+      playTone(ctx, dest, { freq: 148, duration: 0.08, peak: 0.07 * intensity, type: 'triangle' })
+      playNoise(ctx, dest, { duration: 0.08, peak: 0.08 * intensity, type: 'lowpass', freq: 420, q: 0.8 })
+      break
+    case 'keycap.creamy':
+      playTone(ctx, dest, { freq: 210, duration: 0.11, peak: 0.1 * intensity, slide: 150, type: 'triangle' })
+      playNoise(ctx, dest, { duration: 0.09, peak: 0.07 * intensity, type: 'bandpass', freq: 780, q: 1.1 })
+      playTone(ctx, dest, { freq: 480, duration: 0.06, peak: 0.03 * intensity, type: 'sine' })
+      break
+    case 'keycap.clicky':
+      playNoise(ctx, dest, { duration: 0.05, peak: 0.14 * intensity, type: 'highpass', freq: 4200, q: 1.4 })
+      playTone(ctx, dest, { freq: 2480, duration: 0.04, peak: 0.07 * intensity, type: 'square' })
+      playTone(ctx, dest, { freq: 1860, duration: 0.05, peak: 0.04 * intensity, type: 'triangle' })
       break
     case 'squish.press':
       playNoise(ctx, dest, {
@@ -185,7 +254,7 @@ export function synthesize(ctx: AudioContext, dest: AudioNode, id: SoundId, opti
 export function createSustain(
   ctx: AudioContext,
   dest: AudioNode,
-  kind: 'brush' | 'swab' | 'stretch' | 'whisper',
+  kind: 'brush' | 'swab' | 'stretch' | 'whisper' | 'scrape' | 'lube',
 ) {
   const src = ctx.createBufferSource()
   src.buffer = noiseBuffer(ctx, 1.4)
@@ -204,6 +273,14 @@ export function createSustain(
   } else if (kind === 'stretch') {
     filter.type = 'lowpass'
     filter.frequency.value = 800
+  } else if (kind === 'scrape') {
+    filter.type = 'bandpass'
+    filter.frequency.value = 1900
+    filter.Q.value = 0.8
+  } else if (kind === 'lube') {
+    filter.type = 'highpass'
+    filter.frequency.value = 2200
+    filter.Q.value = 0.5
   } else {
     filter.type = 'highpass'
     filter.frequency.value = 2600

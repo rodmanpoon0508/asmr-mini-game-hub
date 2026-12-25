@@ -20,6 +20,17 @@ export type SoundId =
   | 'ear.pick'
   | 'ear.calm'
   | 'ear.complete'
+  | 'soap.scrape'
+  | 'soap.cut'
+  | 'soap.clatter'
+  | 'soap.complete'
+  | 'keycap.lube'
+  | 'keycap.snap'
+  | 'keycap.cap'
+  | 'keycap.thock'
+  | 'keycap.creamy'
+  | 'keycap.clicky'
+  | 'keycap.complete'
 
 export type PlayOptions = {
   intensity?: number

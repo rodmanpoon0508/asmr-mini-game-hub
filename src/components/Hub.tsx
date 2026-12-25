@@ -3,7 +3,14 @@ import { audioEngine } from '../audio/engine'
 import { useSettings } from '../context/SettingsContext'
 import type { GameMeta } from '../types/game'
 import { AudioControls } from './AudioControls'
-import { EarPreview, HoofPreview, MukbangPreview, SquishPreview } from './illustrations'
+import {
+  EarPreview,
+  HoofPreview,
+  KeycapPreview,
+  MukbangPreview,
+  SoapPreview,
+  SquishPreview,
+} from './illustrations'
 
 const GAMES: Array<GameMeta & { Preview: typeof MukbangPreview }> = [
   {
@@ -37,6 +44,22 @@ const GAMES: Array<GameMeta & { Preview: typeof MukbangPreview }> = [
     tag: 'Swab • Feather • Calm',
     accent: '#cfe8df',
     Preview: EarPreview,
+  },
+  {
+    id: 'soap-slice',
+    path: '/soap-slice',
+    title: 'Soap Slice',
+    tag: 'Scrape • Crunch • Tumble',
+    accent: '#f3d7c4',
+    Preview: SoapPreview,
+  },
+  {
+    id: 'keycap-studio',
+    path: '/keycap-studio',
+    title: 'Keycap Studio',
+    tag: 'Thock • Clack • Brush',
+    accent: '#d5e4c8',
+    Preview: KeycapPreview,
   },
 ]
 

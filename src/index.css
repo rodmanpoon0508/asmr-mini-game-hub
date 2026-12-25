@@ -53,3 +53,18 @@ a {
 .meter-fill {
   transition: width 180ms ease;
 }
+
+@keyframes key-ripple {
+  from {
+    transform: scale(0.72);
+    opacity: 0.85;
+  }
+  to {
+    transform: scale(1.28);
+    opacity: 0;
+  }
+}
+
+.key-ripple {
+  animation: key-ripple 380ms ease-out forwards;
+}

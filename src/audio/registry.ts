@@ -29,6 +29,17 @@ export const SAMPLE_HOOKS: SampleHook[] = [
   { id: 'ear.pick', url: '/audio/ear/pick.mp3' },
   { id: 'ear.calm', url: '/audio/ear/calm.mp3' },
   { id: 'ear.complete', url: '/audio/ear/complete.mp3' },
+  { id: 'soap.scrape', url: '/audio/soap/scrape.mp3' },
+  { id: 'soap.cut', url: '/audio/soap/cut.mp3' },
+  { id: 'soap.clatter', url: '/audio/soap/clatter.mp3' },
+  { id: 'soap.complete', url: '/audio/soap/complete.mp3' },
+  { id: 'keycap.lube', url: '/audio/keycap/lube.mp3' },
+  { id: 'keycap.snap', url: '/audio/keycap/snap.mp3' },
+  { id: 'keycap.cap', url: '/audio/keycap/cap.mp3' },
+  { id: 'keycap.thock', url: '/audio/keycap/thock.mp3' },
+  { id: 'keycap.creamy', url: '/audio/keycap/creamy.mp3' },
+  { id: 'keycap.clicky', url: '/audio/keycap/clicky.mp3' },
+  { id: 'keycap.complete', url: '/audio/keycap/complete.mp3' },
 ]
 
 export const SAMPLE_HOOK_MAP: Record<SoundId, string> = SAMPLE_HOOKS.reduce(

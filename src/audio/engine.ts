@@ -2,7 +2,7 @@ import type { PlayOptions, SoundId } from '../types/audio'
 import { SAMPLE_HOOK_MAP } from './registry'
 import { createSustain, synthesize } from './procedural'
 
-type SustainKind = 'brush' | 'swab' | 'stretch' | 'whisper'
+type SustainKind = 'brush' | 'swab' | 'stretch' | 'whisper' | 'scrape' | 'lube'
 
 class AsmrEngine {
   private ctx: AudioContext | null = null
