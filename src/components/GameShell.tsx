@@ -1,8 +1,9 @@
-import type { ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, type ReactNode } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 import { audioEngine } from '../audio/engine'
 import { useSettings } from '../context/SettingsContext'
-import { AudioControls } from './AudioControls'
+import { gameByPath } from '../games/catalog'
+import { recordRecent } from '../recent'
 
 type Props = {
   title: string
@@ -12,40 +13,49 @@ type Props = {
 
 export function GameShell({ title, onReset, children }: Props) {
   const { unlockAudio, haptic } = useSettings()
+  const location = useLocation()
+
+  useEffect(() => {
+    const game = gameByPath(location.pathname)
+    if (game) recordRecent(game.id)
+  }, [location.pathname])
 
   return (
-    <div className="safe-screen mx-auto flex min-h-svh w-full max-w-5xl flex-col overflow-x-hidden">
-      <header className="soft-card mb-3 flex w-full min-w-0 flex-col gap-2 overflow-hidden rounded-3xl px-3 py-2 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex min-w-0 items-center justify-between gap-2">
-          <Link
-            to="/games"
-            onClick={() => {
-              audioEngine.stopAllSustains()
-              haptic(8)
-            }}
-            className="shrink-0 whitespace-nowrap rounded-full bg-white/90 px-3 py-2 text-sm font-extrabold text-ink"
-          >
-            Back to Hub
-          </Link>
-          <h1 className="min-w-0 truncate font-display text-lg font-bold sm:text-2xl">{title}</h1>
-        </div>
-        <div className="flex min-w-0 items-center justify-end gap-2">
-          <button
-            type="button"
-            onClick={() => {
-              void unlockAudio()
-              audioEngine.stopAllSustains()
-              haptic(10)
-              onReset()
-            }}
-            className="shrink-0 rounded-full bg-[#f6d3b0] px-3 py-2 text-sm font-extrabold"
-          >
-            Reset
-          </button>
-          <AudioControls compact />
-        </div>
+    <div
+      className="game-screen linen-screen safe-screen"
+      onPointerDown={() => {
+        void unlockAudio()
+      }}
+    >
+      <header className="game-nav">
+        <Link
+          to="/games"
+          onClick={() => {
+            audioEngine.stopAllSustains()
+            haptic(8)
+          }}
+          className="game-back"
+          aria-label="Back to Hub"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden>
+            <path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </Link>
+        <h1>{title}</h1>
+        <button
+          type="button"
+          className="game-reset"
+          onClick={() => {
+            void unlockAudio()
+            audioEngine.stopAllSustains()
+            haptic(10)
+            onReset()
+          }}
+        >
+          Reset
+        </button>
       </header>
-      <main className="flex min-h-0 min-w-0 flex-1 flex-col">{children}</main>
+      <main className="game-main">{children}</main>
     </div>
   )
 }
